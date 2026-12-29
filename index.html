@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- 只允許自己的檔案，不能連線到外部，也不能把文字當成程式執行。file: 讓點兩下開啟時也能使用 -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' file: blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MASCOT</title>
+    <meta name="description" content="把純文字、JSON、XML、CSS、Base64 或 JavaScript 做成唯讀圖片，像一張防寫的磁片。">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main class="studio">
+        <section id="stage" class="stage" aria-label="圖片預覽">
+            <a class="brand" href="#stage"><img src="icon.svg" alt="">MASCOT</a>
+            <div class="slot" aria-hidden="true"><i></i></div>
+            <div class="bay">
+                <div class="print">
+                    <div class="disk" aria-hidden="true">
+                        <i class="shutter"></i><i class="arrow"></i><i class="hole left"></i><i class="hole right"></i>
+                    </div>
+                    <div id="frame" class="picture">
+                        <img id="picture" alt="目前的圖片" draggable="false">
+                        <canvas id="layer" aria-hidden="true"></canvas>
+                        <i></i>
+                    </div>
+                </div>
+            </div>
+            <label class="reveal" for="reveal">拖曳透視存在像素裡的資料
+                <input id="reveal" type="range" min="0" max="100" step="any" value="0"></label>
+            <p id="caption" class="caption"></p>
+            <div id="images" class="thumbs" hidden></div>
+        </section>
+
+        <section class="panel glass" aria-label="編輯內容">
+            <div class="links"><a href="#guide">使用教學</a></div>
+            <h1>把資料做成唯讀圖片</h1>
+            <p class="lede">像一張防寫的磁片，存著文字、JSON 或程式。任何人都能讀取，但不能直接修改。請不要放密碼或個資。</p>
+
+            <label class="field-label" for="text">請輸入文字</label>
+            <textarea id="text" placeholder="JSON、XML 或任意純文字都可以" spellcheck="false"></textarea>
+
+            <div class="pair">
+                <label for="author">作者（必填，會公開）
+                    <input id="author" type="text" maxlength="60" placeholder="名稱或筆名"></label>
+                <label for="projurl">專案網址（必填，網域會印在圖上）
+                    <input id="projurl" type="url" maxlength="300" placeholder="https://你的網站"></label>
+            </div>
+
+            <div class="look" role="group" aria-label="圖片外觀">
+                <button class="swatch" value="#2f5bff" aria-label="電光藍"></button>
+                <button class="swatch" value="#19b8cc" aria-label="青色"></button>
+                <button class="swatch" value="#1fae82" aria-label="綠色"></button>
+                <button class="swatch" value="#7355f0" aria-label="紫色"></button>
+                <button class="swatch" value="#ff6f61" aria-label="珊瑚色"></button>
+                <button class="swatch" value="#1a2440" aria-label="深藍色"></button>
+                <label class="custom" title="自訂顏色"><input id="background" type="color" value="#2f5bff"
+                        aria-label="自訂背景顏色"></label>
+                <label class="check" for="gradient"><input id="gradient" type="checkbox" checked>漸層</label>
+                <button id="pickLogo">更換 logo</button>
+            </div>
+
+            <div class="actions">
+                <button id="encode" class="primary">產生圖片</button>
+                <button id="open">開啟圖片</button>
+                <button id="openFolder">開啟資料夾</button>
+            </div>
+            <input id="imageFile" type="file" accept="image/png" multiple hidden>
+            <input id="folderFiles" type="file" webkitdirectory multiple hidden>
+            <input id="logoFile" type="file" accept="image/*" hidden>
+            <p id="status" class="status" role="status"></p>
+            <section id="folder" class="folder" aria-labelledby="folderTitle" hidden>
+                <h2 id="folderTitle"></h2>
+                <div id="folderSets" class="sets"></div>
+            </section>
+            <section id="output" class="output" aria-labelledby="outputTitle" hidden>
+                <h2 id="outputTitle"></h2>
+                <button id="copyOutput">複製</button>
+                <pre id="outputText" tabindex="0"></pre>
+            </section>
+        </section>
+    </main>
+
+    <article id="guide" class="guide glass">
+        <header>
+            <h2>使用教學</h2>
+            <p>從讀出第一張圖開始，到放進自己的網站。</p>
+        </header>
+        <nav class="toc" aria-label="教學章節">
+            <a href="#guide-read">讀取圖片</a>
+            <a href="#guide-make">產生圖片</a>
+            <a href="#guide-look">更換外觀</a>
+            <a href="#guide-parts">多張圖片</a>
+            <a href="#guide-embed">放進網頁</a>
+            <a href="#guide-errors">錯誤排除</a>
+            <a href="#guide-safety">安全須知</a>
+            <a href="#guide-api">API 說明</a>
+        </nav>
+        <div>
+            <section id="guide-read">
+                <h3>讀取圖片</h3>
+                <ol>
+                    <li><a href="tutorial-example.png" download>下載範例圖</a>，裡面存了一段訊息。</li>
+                    <li>按「開啟圖片」選擇它，或直接把圖片拖進這個頁面。</li>
+                    <li>圖片裡的內容會顯示在按鈕下方，可以直接複製。同時會顯示圖片標示的作者、專案網址與產生時間（你電腦的當地時間與時區）。</li>
+                </ol>
+                <p>圖片記錄了所屬的網域。在別的網站開啟時，不會顯示內容，而是顯示該網站的網址，按下按鈕才會前往。直接點兩下 <code>index.html</code>，或在 <code>localhost</code>
+                    開啟時，可以讀取所有圖片。</p>
+                <p>拖曳圖片下方的滑桿可以透視資料層：圖片會變成點陣，圓點越大，代表取樣的像素最後 2 個位元數值越大，特別亮的部分存有資料。這只是預覽，下載的圖片不會改變。</p>
+            </section>
+
+            <section id="guide-make">
+                <h3>產生圖片</h3>
+                <ol>
+                    <li>輸入內容。純文字、JSON、XML、CSS、Base64 或 JavaScript 會自動判斷，產生後會顯示判斷結果。</li>
+                    <li>填寫作者與專案網址。兩項都是必填，會公開在圖片裡，下次會自動帶入。</li>
+                    <li>按「產生圖片」，完成後會自動下載。</li>
+                </ol>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>內容</th>
+                                <th>要求</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>純文字</td>
+                                <td>任何文字，包括 HTML，不接受二進位資料</td>
+                            </tr>
+                            <tr>
+                                <td>JSON</td>
+                                <td>必須是有效的物件或陣列，例如 <code>{"name": "貓"}</code>。語法有誤時會存成純文字</td>
+                            </tr>
+                            <tr>
+                                <td>XML</td>
+                                <td>標籤必須成對，例如 <code>&lt;cat&gt;貓&lt;/cat&gt;</code>。格式有誤時會存成純文字</td>
+                            </tr>
+                            <tr>
+                                <td>CSS</td>
+                                <td>大括號必須成對，例如 <code>.cat { color: orange }</code>。只做簡單檢查，不會套用到網頁</td>
+                            </tr>
+                            <tr>
+                                <td>Base64</td>
+                                <td>圖片、音訊等檔案轉成的文字，例如 <code>data:image/png;base64,…</code>。沒有 <code>data:</code> 開頭時，要 64 個字以上才會自動判斷</td>
+                            </tr>
+                            <tr>
+                                <td>JavaScript</td>
+                                <td>依寫法判斷，不檢查語法，也不會執行</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="note">傳給別人時請用「檔案」方式。通訊軟體和社群網站通常會壓縮圖片，壓縮後就無法讀回。</p>
+            </section>
+
+            <section id="guide-look">
+                <h3>更換外觀</h3>
+                <ul>
+                    <li><strong>網域：</strong>專案網址的網域會以黑底白字印在圖片最上方，例如 <code>highq77.github.io</code>。要更換時，修改專案網址再重新產生。
+                    </li>
+                    <li><strong>背景顏色：</strong>選擇色票，或用彩色圓鈕自訂。已產生的圖片會立即更新。</li>
+                    <li><strong>漸層：</strong>取消勾選就是純色背景，logo 也不加陰影，檔案會小很多。</li>
+                    <li><strong>logo：</strong>按「更換 logo」選擇 JPG、PNG、SVG 或 WebP，去背的圖片效果最好。重新整理頁面後會恢復預設 logo。</li>
+                </ul>
+            </section>
+
+            <section id="guide-parts">
+                <h3>內容太大時會有多張圖片</h3>
+                <p>每張約可放 192 KB 壓縮後的內容。放不下時會自動拆開，右下角標上 <code>1/2</code>、<code>2/2</code>，最多 99 張。</p>
+                <ul>
+                    <li>產生後會自動打包成一個 ZIP 檔下載，也可以點縮圖單獨下載其中一張。讀取前要先解壓縮。</li>
+                    <li>檔名會像 <code>mascot-1a2b3c4d-1.png</code>，中間是這一組的代號，最後是第幾張。</li>
+                    <li>第一張記錄了其他張的檔名。放在網站上時，只要指定第一張就能讀取整組，所以<strong>不要更改檔名</strong>，並放在同一個資料夾。</li>
+                    <li>在這個頁面開啟時：如果網頁放在網站或 <code>localhost</code> 上，而且整組圖片和 <code>index.html</code>
+                        在同一個資料夾，只選第一張就會自動載入其他張。其他情況要一次選取全部，順序不拘，少選時會列出缺少的檔名。</li>
+                    <li>最方便的方式是按「開啟資料夾」，或把解壓縮後的資料夾拖進頁面，會自動找齊整組。裡面有好幾組時，可以選擇要讀哪一組。瀏覽器可能會說成「上傳」，但檔案只會在你的電腦上讀取。</li>
+                </ul>
+            </section>
+
+            <section id="guide-embed">
+                <h3>放進自己的網頁</h3>
+                <h4>產生圖片</h4>
+                <p>需要 <code>mascot.js</code> 與 <code>logo.js</code>：</p>
+                <pre><code id="sampleMake">&lt;script src="logo.js"&gt;&lt;/script&gt;
+&lt;script src="mascot.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+    MASCOT.encode('{"name": "貓"}', {
+        author: 'William77',
+        projurl: 'https://highq77.github.io/mascot/', // 專案網址
+        logo: DEFAULT_LOGO,              // 或圖片網址，可省略
+        background: '#4a90a4',
+    }).then(blobs => {
+        for (const blob of blobs) {
+            const image = new Image()
+            image.src = URL.createObjectURL(blob)
+            document.body.append(image)
+        }
+    }).catch(error => document.body.append(error.message))
+&lt;/script&gt;</code></pre>
+
+                <h4>讀取自己網站上的圖片</h4>
+                <p>把圖片和 <code>mascot.js</code> 放在同一個網站。拆成多張時，把整組放在同一個資料夾，程式裡只要寫第一張的檔名，其他張會自動找齊：</p>
+                <pre><code id="sampleRead">&lt;script src="mascot.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+    async function read(file) {
+        const blobs = await MASCOT.load(file)     // 只允許自己的網站
+        const url = await MASCOT.elsewhere(blobs) // 圖片屬於別的網域
+        if (url) {
+            if (url.host !== 'highq77.github.io') throw new Error('不信任的網域') // 換成你的網域
+            location.assign(url)
+            return new Promise(() =&gt; {}) // 等待換頁，不再往下執行
+        }
+        return MASCOT.decode(blobs) // { type, text }
+    }
+    read('mascot.png')                            // 多張時寫第一張，例如 mascot-1a2b3c4d-1.png
+        .then(({ text }) =&gt; document.body.append(text))
+        .catch(error =&gt; document.body.append(error.message))
+&lt;/script&gt;</code></pre>
+                <p class="note">內容一律當成文字處理，不會執行。顯示時請用 <code>append</code> 或 <code>textContent</code>，不要用 <code>innerHTML</code>，否則裡面的程式可能會執行。</p>
+                <p>這段範例要放在網站（HTTPS）或 localhost 上，直接點兩下開啟時，瀏覽器不允許讀取圖片檔。</p>
+            </section>
+
+            <section id="guide-errors">
+                <h3>錯誤排除</h3>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>看到的訊息</th>
+                                <th>處理方式</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>這不是 MASCOT 圖片，或已被壓縮、轉檔</td>
+                                <td>請對方改用「檔案」方式重新傳送原始檔</td>
+                            </tr>
+                            <tr>
+                                <td>或是舊版產生的圖片</td>
+                                <td>圖片來自較早的格式或其他版本，請用目前的版本重新產生</td>
+                            </tr>
+                            <tr>
+                                <td>這張圖片標示屬於別的網站</td>
+                                <td>圖片標示的網域和目前的網站不同，內容要到該網站查看。網址由圖片提供，任何人都能填寫，確認是信任的網站再按「前往」</td>
+                            </tr>
+                            <tr>
+                                <td>缺少圖片：2/3</td>
+                                <td>補上訊息中列出的圖片，並一次選取全部</td>
+                            </tr>
+                            <tr>
+                                <td>這些圖片不是同一組</td>
+                                <td>選到不同次產生的圖片，請重新選取同一組</td>
+                            </tr>
+                            <tr>
+                                <td>不是有效的 JSON</td>
+                                <td>常見原因是少了雙引號，或最後多一個逗號</td>
+                            </tr>
+                            <tr>
+                                <td>不是有效的 XML</td>
+                                <td>檢查標籤是否成對，<code>&amp;</code> 要寫成 <code>&amp;amp;</code></td>
+                            </tr>
+                            <tr>
+                                <td>不是有效的 CSS</td>
+                                <td>檢查大括號是否成對</td>
+                            </tr>
+                            <tr>
+                                <td>不是有效的 Base64</td>
+                                <td>檢查是否少複製了幾個字，或混入其他符號</td>
+                            </tr>
+                            <tr>
+                                <td>內容含有非文字資料</td>
+                                <td>內容不是純文字，圖片、壓縮檔等檔案要先轉成 Base64</td>
+                            </tr>
+                            <tr>
+                                <td>內容太大</td>
+                                <td>內容上限是 20 MB，請分成幾次產生</td>
+                            </tr>
+                            <tr>
+                                <td>專案網址不能包含帳號或密碼</td>
+                                <td>移除網址中 <code>@</code> 前面的帳號密碼</td>
+                            </tr>
+                            <tr>
+                                <td>請填寫專案網址</td>
+                                <td>要包含開頭的 <code>https://</code>。只有 <code>localhost</code> 可以使用 <code>http://</code></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="guide-safety">
+                <h3>安全須知</h3>
+                <ul>
+                    <li><strong>唯讀不等於保密。</strong>圖片沒有加密，任何人都能讀出內容，不要放密碼、金鑰或個資。</li>
+                    <li><strong>唯讀不等於防偽。</strong>它能避免內容被隨手改掉，但別人仍然可以讀出內容、修改後再產生一張新的圖片。請以你自己網站上的那一張為準。</li>
+                    <li><strong>標示的作者和網域不是證明。</strong>任何人都能填寫或修改，只有從你自己的網站載入的圖片才能確定來源。</li>
+                    <li><strong>不要執行圖片裡的內容。</strong>MASCOT 只會讀出文字。自己的網頁也不要用 <code>eval</code> 或 <code>innerHTML</code> 處理它，這等於讓陌生人在你的網站執行程式。</li>
+                </ul>
+                <p>更多說明請看 <a href="README.md">README</a>。</p>
+            </section>
+
+            <section id="guide-api">
+                <h3>API 說明</h3>
+                <p>載入 <code>mascot.js</code> 後，就能使用 <code>MASCOT</code> 的以下功能。除了 <code>detect</code>，其他都要加上 <code>await</code>。失敗時會丟出錯誤，用 <code>error.message</code> 取得中文說明。</p>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>功能</th>
+                                <th>用途</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><a href="#api-encode">encode</a></td>
+                                <td>把內容做成唯讀圖片</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#api-decode">decode</a></td>
+                                <td>從圖片讀出內容</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#api-load">load</a></td>
+                                <td>從自己的網站載入整組圖片</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#api-info">info</a></td>
+                                <td>讀取作者、網址與產生時間</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#api-elsewhere">elsewhere</a></td>
+                                <td>檢查圖片是否屬於別的網域</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#api-zip">zip</a></td>
+                                <td>把多張圖片打包成 ZIP</td>
+                            </tr>
+                            <tr>
+                                <td><a href="#api-detect">detect</a></td>
+                                <td>判斷內容種類</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4 id="api-encode"><code>MASCOT.encode(text, options)</code></h4>
+                <p>把文字存進 PNG。回傳圖片檔案（<code>File</code>）的陣列，內容太大時會有多張。</p>
+                <pre><code>const files = await MASCOT.encode('你好', {
+    author: 'William77',
+    projurl: 'https://highq77.github.io/mascot/', // 專案網址
+})</code></pre>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>選項</th>
+                                <th>預設值</th>
+                                <th>說明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>author</code></td>
+                                <td>必填</td>
+                                <td>作者，最多 60 個字，會公開在圖片裡</td>
+                            </tr>
+                            <tr>
+                                <td><code>projurl</code></td>
+                                <td>必填</td>
+                                <td>專案網址，以 <code>https://</code> 開頭，只有 <code>localhost</code> 可以使用 <code>http://</code>，會公開在圖片裡。網域會印在圖片最上方</td>
+                            </tr>
+                            <tr>
+                                <td><code>type</code></td>
+                                <td>自動判斷</td>
+                                <td><code>text</code>、<code>json</code>、<code>xml</code>、<code>css</code>、<code>base64</code> 或 <code>javascript</code>，通常不用寫。有寫時內容不符就會報錯</td>
+                            </tr>
+                            <tr>
+                                <td><code>name</code></td>
+                                <td><code>mascot</code></td>
+                                <td>檔名開頭，只能用英文、數字、底線與連字號，最多 40 個字</td>
+                            </tr>
+                            <tr>
+                                <td><code>logo</code></td>
+                                <td>無</td>
+                                <td>同一個網站上的圖片網址，或 <code>DEFAULT_LOGO</code>（要載入 <code>logo.js</code>）</td>
+                            </tr>
+                            <tr>
+                                <td><code>logoSize</code></td>
+                                <td><code>size</code> 的 78%</td>
+                                <td>logo 的邊長（像素）</td>
+                            </tr>
+                            <tr>
+                                <td><code>size</code></td>
+                                <td><code>512</code></td>
+                                <td>圖片邊長（像素），最大 1024。越大，每張能放的內容越多</td>
+                            </tr>
+                            <tr>
+                                <td><code>background</code></td>
+                                <td><code>#2f5bff</code></td>
+                                <td>背景顏色，可用任何 CSS 顏色</td>
+                            </tr>
+                            <tr>
+                                <td><code>gradient</code></td>
+                                <td><code>true</code></td>
+                                <td>背景是否使用漸層，<code>false</code> 為純色</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4 id="api-decode"><code>MASCOT.decode(files)</code></h4>
+                <p>讀出內容，回傳 <code>{ type, text }</code>。可以傳入一張圖片或陣列，順序不拘，但同一組要全部到齊。JSON 要自己用 <code>JSON.parse(text)</code> 轉換。只會讀取，不會執行內容。</p>
+                <pre><code>const { type, text } = await MASCOT.decode(files)</code></pre>
+
+                <h4 id="api-load"><code>MASCOT.load(first, options)</code></h4>
+                <p>給第一張圖片，自動用 <code>Promise.all</code> 同時下載其他張，回傳可交給 <code>decode</code> 的陣列。<code>first</code> 是第一張的網址，或使用者選擇的檔案。只能載入自己網站上的圖片，直接點兩下開啟網頁時無法使用。</p>
+                <pre><code>const files = await MASCOT.load('images/mascot-1a2b3c4d-1.png', {
+    onProgress: (done, total) =&gt; console.log(`${done}/${total}`),
+})</code></pre>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>選項</th>
+                                <th>說明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>onProgress</code></td>
+                                <td>每載入一張就呼叫一次，參數是已完成的張數與總張數</td>
+                            </tr>
+                            <tr>
+                                <td><code>folder</code></td>
+                                <td><code>first</code> 是檔案時，其他張所在的資料夾，例如 <code>images/</code>。預設是網頁所在的資料夾</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4 id="api-info"><code>MASCOT.info(file)</code></h4>
+                <p>讀取一張圖片的標示。沒有標示的欄位是空字串。任何人都能修改，不能當成證明。</p>
+                <pre><code>const info = await MASCOT.info(files[0])
+console.log(info.author, info.projurl)</code></pre>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>欄位</th>
+                                <th>說明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>author</code></td>
+                                <td>作者</td>
+                            </tr>
+                            <tr>
+                                <td><code>projurl</code></td>
+                                <td>專案網址</td>
+                            </tr>
+                            <tr>
+                                <td><code>domain</code></td>
+                                <td>專案網址的網域，例如 <code>highq77.github.io</code></td>
+                            </tr>
+                            <tr>
+                                <td><code>created</code></td>
+                                <td>產生時間，精確到毫秒，例如 <code>2026-12-29T01:43:07.402Z</code>。這是世界標準時間，用 <code>new Date(created)</code> 轉成當地時間，或用 <code>Date.parse(created)</code> 取得毫秒數</td>
+                            </tr>
+                            <tr>
+                                <td><code>others</code></td>
+                                <td>其他張的檔名陣列。只有多張圖片的第一張才有，其他情況是空陣列</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4 id="api-elsewhere"><code>MASCOT.elsewhere(files)</code></h4>
+                <p>比對圖片的網域和目前的網頁。相同時回傳 <code>null</code>，不同時回傳該網域的網址（<code>URL</code>），不會自動前往。在 <code>localhost</code> 或直接點兩下開啟時，一律回傳 <code>null</code>。</p>
+                <pre><code>const url = await MASCOT.elsewhere(files)
+if (url?.host === 'highq77.github.io') location.assign(url) // 只前往信任的網域</code></pre>
+
+                <h4 id="api-zip"><code>MASCOT.zip(files)</code></h4>
+                <p>把 <code>encode</code> 產生的圖片打包成一個 ZIP 檔案（<code>File</code>）。</p>
+                <pre><code>const file = await MASCOT.zip(files)
+const link = document.createElement('a')
+link.href = URL.createObjectURL(file)
+link.download = file.name
+link.click()</code></pre>
+
+                <h4 id="api-detect"><code>MASCOT.detect(text)</code></h4>
+                <p>判斷內容種類，回傳 <code>text</code>、<code>json</code>、<code>xml</code>、<code>css</code>、<code>base64</code> 或 <code>javascript</code>。結果是推測，語法不一定正確。</p>
+                <pre><code>MASCOT.detect('{"name": "貓"}') // 'json'</code></pre>
+            </section>
+
+        </div>
+    </article>
+
+    <script src="logo.js"></script>
+    <script src="mascot.js"></script>
+    <script src="disk.js"></script>
+    <script src="highlight.js"></script>
+    <script src="app.js"></script>
+    <script src="effects.js"></script>
+</body>
+
+</html>

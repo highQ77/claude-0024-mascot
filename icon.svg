@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="92 21 328 328">
+    <title>MASCOT</title>
+    <path d="M108 56 178 112H334L404 56V262L358 314H154L108 262Z" fill="#0a1024" stroke="#f2f7ff" stroke-width="16" stroke-linejoin="round"/>
+    <path d="M130 98 164 126 130 158ZM382 98 348 126 382 158Z" fill="#2f5bff"/>
+    <path d="M182 172h26v72h-26z" fill="#6fe9ff"/>
+    <rect x="309" y="181" width="38" height="54" rx="12" fill="none" stroke="#6fe9ff" stroke-width="18"/>
+    <path d="M242 246h28l-14 16z" fill="#ff7a6b"/>
+</svg>
