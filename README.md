@@ -1,6 +1,6 @@
 # MASCOT
 
-唯讀字串載體 - by William77 2025-07-20｜[示範網站](https://highq77.github.io/mascot/)
+唯讀字串載體 - by William77 2025-07-20｜[示範網站](https://highq77.github.io/claude-0024-mascot/)
 
 把純文字、JSON、XML、CSS、Base64 或 JavaScript 做成唯讀的 PNG 圖片，像一張防寫的磁片：任何人都能讀取，但不能直接修改。一張放不下就自動拆成多張。直接點兩下 `index.html` 就能使用，不需要安裝任何東西。逐步教學在同一頁的下方。
 
@@ -9,7 +9,7 @@
 <script>
     async function demo() {
         const blobs = await MASCOT.encode('你好', {
-            author: 'William77', projurl: 'https://highq77.github.io/mascot/', logo: 'logo.png',
+            author: 'William77', projurl: 'https://highq77.github.io/claude-0024-mascot/', logo: 'logo.png',
         })
         const { type, text } = await MASCOT.decode(blobs)
         document.body.append(text)

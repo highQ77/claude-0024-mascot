@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id)
 const DEMO = {
     text: '恭喜你讀到這段訊息！🐱\n\n這張圖片就像一張防寫的磁片：誰都可以讀，但不能直接修改。\n接下來換你試試：輸入自己的內容，再按「產生圖片」。',
     author: 'William77',
-    projurl: 'https://highq77.github.io/mascot/',
+    projurl: 'https://highq77.github.io/claude-0024-mascot/',
 }
 const STILL = matchMedia('(prefers-reduced-motion: reduce)')
 
