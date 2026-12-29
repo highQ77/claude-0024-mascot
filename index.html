@@ -33,6 +33,10 @@
             <label class="reveal" for="reveal">拖曳透視存在像素裡的資料
                 <input id="reveal" type="range" min="0" max="100" step="any" value="0"></label>
             <p id="caption" class="caption"></p>
+            <div id="usage" class="usage" hidden>
+                <span id="usageText"></span>
+                <div class="usage-track" aria-hidden="true"><i id="usageBar"></i></div>
+            </div>
             <div id="images" class="thumbs" hidden></div>
         </section>
 
@@ -347,6 +351,10 @@
                                 <td>讀取作者、網址與產生時間</td>
                             </tr>
                             <tr>
+                                <td><a href="#api-usage">usage</a></td>
+                                <td>計算已用容量與總容量</td>
+                            </tr>
+                            <tr>
                                 <td><a href="#api-elsewhere">elsewhere</a></td>
                                 <td>檢查圖片是否屬於別的網域</td>
                             </tr>
@@ -497,6 +505,11 @@ console.log(info.author, info.projurl)</code></pre>
                         </tbody>
                     </table>
                 </div>
+
+                <h4 id="api-usage"><code>MASCOT.usage(files)</code></h4>
+                <p>計算容量，回傳 <code>{ used, total }</code>，單位是 byte。<code>used</code> 是壓縮後的內容大小，<code>total</code> 是最多可放的大小，與 PNG 檔案大小無關。傳入多張時是合計。</p>
+                <pre><code>const { used, total } = await MASCOT.usage(files)
+console.log(`${used} / ${total}`)</code></pre>
 
                 <h4 id="api-elsewhere"><code>MASCOT.elsewhere(files)</code></h4>
                 <p>比對圖片的網域和目前的網頁。相同時回傳 <code>null</code>，不同時回傳該網域的網址（<code>URL</code>），不會自動前往。在 <code>localhost</code> 或直接點兩下開啟時，一律回傳 <code>null</code>。</p>

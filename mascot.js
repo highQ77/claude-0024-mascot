@@ -91,10 +91,8 @@ const MASCOT = (() => {
         let set, parts, type, others = []
         for (const blob of [blobs].flat()) {
             const pixels = await readPng(await readFile(blob))
-            const data = Uint8Array.from({ length: Math.floor(pixels.length * 3 / 16) }, (_, i) =>
-                [0, 1, 2, 3].reduce((byte, k) => byte << 2 | pixels[channel(i * 4 + k)] & 3, 0))
-            const kind = TYPES[String.fromCharCode(data[3])]
-            if (!kind || MAGIC.some((byte, i) => data[i] !== byte)) throw new Error('這不是 MASCOT 圖片，或是舊版產生的圖片')
+            const data = unpack(pixels, Math.floor(pixels.length * 3 / 16))
+            const kind = kindOf(data)
             const part = data[4], key = [kind, ...data.slice(5, 10)].join() // 種類、總張數與這組圖片的代號
             set ??= key
             parts ??= data[5]
@@ -115,6 +113,31 @@ const MASCOT = (() => {
         }
         checkContent(type, text) // 種類由圖片自行標示，所以讀取時也要檢查
         return { type, text }
+    }
+
+    /** 從像素取出前 length 個 byte 的資料。 */
+    const unpack = (pixels, length) => Uint8Array.from({ length }, (_, i) =>
+        [0, 1, 2, 3].reduce((byte, k) => byte << 2 | pixels[channel(i * 4 + k)] & 3, 0))
+
+    /** 資料開頭標示的內容種類，不是 MASCOT 圖片就丟出錯誤。 */
+    function kindOf(data) {
+        const kind = TYPES[String.fromCharCode(data[3])]
+        if (!kind || MAGIC.some((byte, i) => data[i] !== byte)) throw new Error('這不是 MASCOT 圖片，或是舊版產生的圖片')
+        return kind
+    }
+
+    /** 計算容量 { used, total }，單位是 byte。used 是壓縮後的內容大小，total 是最多可放的大小。傳入多張時是合計。 */
+    async function usage(blobs) {
+        let used = 0, total = 0
+        for (const blob of [blobs].flat()) {
+            const pixels = await readPng(await readFile(blob))
+            const room = Math.max(0, Math.floor(pixels.length * 3 / 16) - HEADER)
+            const data = unpack(pixels, HEADER)
+            kindOf(data)
+            used += Math.min(readUint32(data, 10), room)
+            total += room
+        }
+        return { used, total }
     }
 
     /** 讀取出處 { author, projurl, domain, created, timezone, others }，timezone 是產生圖片的電腦所設定的時區，others 是第一張記錄的其他張檔名，沒有標示的為空字串。任何人都能修改，不能當成證明；顯示時請用 textContent。 */
@@ -466,5 +489,5 @@ const MASCOT = (() => {
         return ~crc >>> 0
     }
 
-    return { encode, decode, info, load, elsewhere, zip, detect }
+    return { encode, decode, info, usage, load, elsewhere, zip, detect }
 })()

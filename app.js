@@ -85,8 +85,22 @@ async function show(blobs, caption, from, to, move) {
     }))
     $('images').hidden = blobs.length < 2
     $('caption').textContent = caption
+    showUsage(await MASCOT.usage(blobs), blobs.length)
     await view(blobs[0], $('images').firstChild.href)
     sweep(from, to, move?.())
+}
+
+/** 顯示已用容量與總容量，多張時是整組的合計。 */
+function showUsage({ used, total }, count) {
+    const percent = Math.floor(used / total * 1000) / 10 // 無條件捨去，沒放滿就不會顯示 100%
+    $('usageText').textContent = `${count > 1 ? `${count} 張合計` : '容量'}：壓縮後已用 ${sizeOf(used)}，總容量 ${sizeOf(total)}（${percent < .1 ? '不到 0.1' : percent}%）`
+    $('usageBar').style.width = `${used / total * 100}%`
+    $('usage').hidden = false
+}
+function sizeOf(bytes) {
+    if (bytes < 1024) return `${bytes} B`
+    const mega = bytes >= 1024 * 1024
+    return `${+(bytes / (mega ? 1024 * 1024 : 1024)).toFixed(mega ? 2 : 1)} ${mega ? 'MB' : 'KB'}`
 }
 
 /**
