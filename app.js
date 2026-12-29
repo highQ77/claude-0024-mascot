@@ -25,6 +25,7 @@ const highlight = HIGHLIGHT.attach($('text'), () => colorOf($('text').value, typ
 
 /** 執行動作並把結果或錯誤顯示在狀態列。 */
 const attempt = action => async event => {
+    $('leave').close() // 有新的動作時，關閉上一次的確認視窗
     try {
         const result = await action(event)
         if (result instanceof URL) leaveFor(result)
@@ -38,14 +39,21 @@ function say(message, state) {
     $('status').dataset.state = state
 }
 
-/** 圖片屬於別的網域：顯示網址，按下按鈕才前往。網址來自圖片，任何人都能填寫，所以不自動前往。 */
+/** 圖片屬於別的網域：跳出視窗確認，按下按鈕才前往。網址來自圖片，任何人都能填寫，所以不自動前往。 */
 function leaveFor(url) {
-    say(`這張圖片標示屬於別的網站：${url.href}。內容要到該網站查看，請先確認網址是你信任的。`, '')
-    const go = document.createElement('button')
-    go.textContent = `前往 ${url.host}`
-    go.onclick = () => location.assign(url)
-    $('status').append(go)
+    say('', '')
+    $('leaveUrl').textContent = url.href
+    $('leaveGo').textContent = `前往 ${url.host}`
+    $('leaveGo').onclick = () => location.assign(url)
+    $('leave').showModal() // 焦點會先放在「留在這裡」，避免不小心按下前往
 }
+function stay() {
+    $('leave').close()
+    say('已留在這個頁面，沒有顯示圖片的內容。', '')
+}
+$('leaveStay').onclick = stay
+$('leave').oncancel = event => { event.preventDefault(); stay() } // 按下 Esc
+$('leave').onclick = event => { if (event.target === $('leave')) stay() } // 按下視窗外面
 
 async function copy(button, text) {
     try {

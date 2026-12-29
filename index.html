@@ -85,6 +85,19 @@
         </section>
     </main>
 
+    <dialog id="leave" class="leave" aria-labelledby="leaveTitle" aria-describedby="leaveText">
+        <div class="leave-box">
+            <h2 id="leaveTitle">要前往別的網站嗎？</h2>
+            <p id="leaveText">這張圖片標示屬於下面的網站，內容要到那裡查看。</p>
+            <p id="leaveUrl" class="leave-url"></p>
+            <p class="leave-note">網址由圖片提供，任何人都能填寫。請先確認是你信任的網站。</p>
+            <div class="actions">
+                <button id="leaveStay" autofocus>留在這裡</button>
+                <button id="leaveGo" class="primary"></button>
+            </div>
+        </div>
+    </dialog>
+
     <article id="guide" class="guide glass">
         <header>
             <h2>使用教學</h2>
@@ -108,7 +121,7 @@
                     <li>按「開啟圖片」選擇它，或直接把圖片拖進這個頁面。</li>
                     <li>圖片裡的內容會顯示在按鈕下方，可以直接複製。同時會顯示圖片標示的作者、專案網址與產生時間（你電腦的當地時間與時區）。</li>
                 </ol>
-                <p>圖片記錄了所屬的網域。在別的網站開啟時，不會顯示內容，而是顯示該網站的網址，按下按鈕才會前往。直接點兩下 <code>index.html</code>，或在 <code>localhost</code>
+                <p>圖片記錄了所屬的網域。在別的網站開啟時，不會顯示內容，而是跳出視窗顯示該網站的網址，按下「前往」才會離開。直接點兩下 <code>index.html</code>，或在 <code>localhost</code>
                     開啟時，可以讀取所有圖片。</p>
                 <p>拖曳圖片下方的滑桿可以透視資料層：圖片會變成點陣，圓點越大，代表取樣的像素最後 2 個位元數值越大，特別亮的部分存有資料。這只是預覽，下載的圖片不會改變。</p>
             </section>
@@ -246,8 +259,8 @@
                                 <td>圖片來自較早的格式或其他版本，請用目前的版本重新產生</td>
                             </tr>
                             <tr>
-                                <td>這張圖片標示屬於別的網站</td>
-                                <td>圖片標示的網域和目前的網站不同，內容要到該網站查看。網址由圖片提供，任何人都能填寫，確認是信任的網站再按「前往」</td>
+                                <td>要前往別的網站嗎？</td>
+                                <td>圖片標示的網域和目前的網站不同，內容要到該網站查看。網址由圖片提供，任何人都能填寫，確認是信任的網站再按「前往」，否則按「留在這裡」</td>
                             </tr>
                             <tr>
                                 <td>缺少圖片：2/3</td>
