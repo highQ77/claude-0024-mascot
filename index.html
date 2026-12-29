@@ -113,6 +113,7 @@
             <a href="#guide-look">更換外觀</a>
             <a href="#guide-parts">多張圖片</a>
             <a href="#guide-embed">放進網頁</a>
+            <a href="#guide-uses">應用場合</a>
             <a href="#guide-errors">錯誤排除</a>
             <a href="#guide-safety">安全須知</a>
             <a href="#guide-api">API 說明</a>
@@ -241,6 +242,52 @@
 &lt;/script&gt;</code></pre>
                 <p class="note">內容一律當成文字處理，不會執行。顯示時請用 <code>append</code> 或 <code>textContent</code>，不要用 <code>innerHTML</code>，否則裡面的程式可能會執行。</p>
                 <p>這段範例要放在網站（HTTPS）或 localhost 上，直接點兩下開啟時，瀏覽器不允許讀取圖片檔。</p>
+            </section>
+
+            <section id="guide-uses">
+                <h3>推薦應用場合</h3>
+                <p>適合內容可以公開、想用一張圖片傳遞，而且不希望被隨手改掉的場合：</p>
+                <ul>
+                    <li><strong>遊戲關卡、角色卡與設定分享。</strong>把 JSON 存進有封面的圖片，玩家下載後就能匯入。資料量小，圖片外觀也有意義，最適合使用。</li>
+                    <li><strong>作品或網站的彩蛋。</strong>把訊息、詩或小故事藏進吉祥物圖片，讀取後才會看到。</li>
+                    <li><strong>主題與範本。</strong>把 CSS 主題或設定檔做成圖片，用背景顏色和 logo 區分不同主題。</li>
+                    <li><strong>教學與活動。</strong>程式課範例、解謎或闖關線索，也能用透視功能示範像素如何存放資料。</li>
+                    <li><strong>自己網站上的固定資料。</strong>公告、作品說明或小型資料集，用 <code>MASCOT.load()</code> 讀取。</li>
+                    <li><strong>作品附註。</strong>把創作說明、授權條款或版本紀錄存進圖片。</li>
+                </ul>
+                <p>以下場合不適合：</p>
+                <div class="table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>場合</th>
+                                <th>原因</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>密碼、金鑰或個資</td>
+                                <td>沒有加密，任何人都能讀出</td>
+                            </tr>
+                            <tr>
+                                <td>合約、證書或票券</td>
+                                <td>作者與時間都能偽造，不能當成證明</td>
+                            </tr>
+                            <tr>
+                                <td>貼到社群網站，或用通訊軟體的「照片」傳送</td>
+                                <td>圖片可能被重新壓縮，內容就無法讀回。請改用「檔案」方式傳送</td>
+                            </tr>
+                            <tr>
+                                <td>唯一的備份</td>
+                                <td>圖片一經轉檔就會損壞，請另外保留原始檔</td>
+                            </tr>
+                            <tr>
+                                <td>經常更新的資料</td>
+                                <td>每次修改都要重新產生圖片</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </section>
 
             <section id="guide-errors">
