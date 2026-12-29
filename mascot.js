@@ -1,7 +1,7 @@
 // MASCOT：把純文字、JSON、XML、CSS、Base64 或 JavaScript 存進 PNG，做成唯讀的資料。任何人都能讀取，沒有加密。
 //
 //   const blobs = await MASCOT.encode('alert(1)', { author: 'William77', projurl: 'https://example.com', logo: 'logo.png' })
-//   const { author, projurl, domain, created } = await MASCOT.info(blobs[0])
+//   const { author, projurl, domain, created, timezone } = await MASCOT.info(blobs[0])
 //   const url = await MASCOT.elsewhere(blobs) // 圖片屬於別的網域時，回傳該網域的網址
 //   const blobs = await MASCOT.load('mascot-1a2b3c4d-1.png') // 從自己的網站讀取，只要第一張，其他張會自動找齊
 //   const { type, text } = await MASCOT.decode(blobs) // type：text、json、xml、css、base64 或 javascript
@@ -117,7 +117,7 @@ const MASCOT = (() => {
         return { type, text }
     }
 
-    /** 讀取出處 { author, projurl, domain, created, others }，others 是第一張記錄的其他張檔名，沒有標示的為空字串。任何人都能修改，不能當成證明；顯示時請用 textContent。 */
+    /** 讀取出處 { author, projurl, domain, created, timezone, others }，timezone 是產生圖片的電腦所設定的時區，others 是第一張記錄的其他張檔名，沒有標示的為空字串。任何人都能修改，不能當成證明；顯示時請用 textContent。 */
     async function info(blob) {
         let file = await readFile(blob)
         if (String.fromCharCode(...file.subarray(1, 4)) !== 'PNG') file = new Uint8Array() // 不是 PNG，不用逐段尋找
@@ -128,7 +128,8 @@ const MASCOT = (() => {
         const author = [...plain(read('Author'))]
         return {
             author: author.slice(0, MAX_AUTHOR).join('') + (author.length > MAX_AUTHOR ? '…' : ''),
-            projurl: plain(read('Source')), domain: plain(read('Domain')), created: plain(read('Creation Time')), others: checkNames(read('Parts', 16384)),
+            projurl: plain(read('Source')), domain: plain(read('Domain')), created: plain(read('Creation Time')),
+            timezone: plain(read('Time Zone')), others: checkNames(read('Parts', 16384)),
         }
     }
 
@@ -217,7 +218,8 @@ const MASCOT = (() => {
         const { username, password, protocol, hostname, host, href } = new URL(projurl)
         if (protocol === 'http:' && !isLocal(hostname)) throw new Error('專案網址要以 https:// 開頭，只有 localhost 可以使用 http://')
         if (username || password) throw new Error('專案網址不能包含帳號或密碼，因為它會公開在圖片裡')
-        return { Author: author, Source: href, Domain: host, 'Creation Time': new Date().toISOString() }
+        const zone = Intl.DateTimeFormat().resolvedOptions().timeZone // 例如 Asia/Taipei
+        return { Author: author, Source: href, Domain: host, 'Creation Time': new Date().toISOString(), ...zone && { 'Time Zone': zone } }
     }
 
     async function readFile(blob) {

@@ -268,6 +268,15 @@ function localTime(created) {
     return `${date} ${clock}.${pad(time.getMilliseconds(), 3)}`
 }
 
+/** 時區來自圖片，任何人都能修改。不是有效的時區名稱時回傳空字串。 */
+function validZone(timezone) {
+    try {
+        return timezone && Intl.DateTimeFormat('en', { timeZone: timezone }) && timezone
+    } catch {
+        return ''
+    }
+}
+
 async function openImages(files) {
     if (!files.length) return
     $('output').hidden = true
@@ -286,8 +295,9 @@ async function openImages(files) {
     const list = values => [...new Set(values)].filter(Boolean).join('；')
     const origins = list(infos.map(({ author, projurl }) => `${author || '未標示作者'}，${projurl || '未標示專案網址'}`))
     const times = list(infos.map(({ created }) => localTime(created)))
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone // 看圖片的人的時區，不是作者的
-    return `已讀取 ${files.length} 張圖片。\n圖片標示的出處：${origins}` + (times && `\n產生時間：${times}（你的時區 ${zone}）`)
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone // 看圖片的人的時區，上面的時間用它換算
+    const authorZone = list(infos.map(({ timezone }) => validZone(timezone))) // 較早的圖片沒有標示
+    return `已讀取 ${files.length} 張圖片。\n圖片標示的出處：${origins}` + (times && `\n產生時間：${times}（你的時區 ${zone}）`) + (authorZone && `\n作者的時區：${authorZone}`)
 }
 
 /** 在按鈕下方顯示讀出的內容。只當成文字顯示，不會執行。 */

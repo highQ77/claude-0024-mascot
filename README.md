@@ -34,6 +34,7 @@
 - `background` 是背景顏色，接受任何 CSS 顏色，預設 `#2f5bff`。`gradient` 預設 `true`，有光影和 logo 陰影；設成 `false` 就是純色，檔案會小很多。
 - `encode()` 回傳圖片陣列。預設尺寸每張約可放 192 KB 壓縮後的內容，與 logo 大小無關，超過就拆開並在右下角標上 `1/2`、`2/2`，最多 99 張。想減少張數可調大 `size`。
 - `author`（作者）與 `projurl`（專案網址）必填，缺少時不會產生圖片。兩者與建立時間會寫入 PNG 標準的文字欄位，用 `await MASCOT.info(blob)` 讀取。專案網址在 PNG 裡的欄位名稱是標準的 `Source`。
+- 作者的時區（例如 `Asia/Taipei`）會自動取自產生圖片的電腦，寫入 `Time Zone` 欄位，用 `info()` 的 `timezone` 讀取。它會公開大概的所在地區；較早的圖片沒有這個欄位，會是空字串。
 - `projurl` 的網域會以黑底白字印在圖片最上方。它和作者一樣只是標示，任何人都能填寫。
 - `projurl` 的網域也會寫進 meta 的 `Domain` 欄位。`await MASCOT.elsewhere(blobs)` 會比對目前網頁的網域：相同時回傳 `null`，不同時回傳該網域的網址，由網頁決定是否前往。`file://` 與 `localhost` 不比對。回傳的網址來自圖片，任何人都能填寫，所以自動前往之前，請先確認 `url.host` 是你信任的網域。`decode()` 本身不受影響，所以這不是保護機制。
 - 內容一律當成文字，不會執行，也不需要在 CSP 允許 `'unsafe-eval'`。

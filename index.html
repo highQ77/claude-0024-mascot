@@ -487,6 +487,10 @@ console.log(info.author, info.projurl)</code></pre>
                                 <td>產生時間，精確到毫秒，例如 <code>2026-12-29T01:43:07.402Z</code>。這是世界標準時間，用 <code>new Date(created)</code> 轉成當地時間，或用 <code>Date.parse(created)</code> 取得毫秒數</td>
                             </tr>
                             <tr>
+                                <td><code>timezone</code></td>
+                                <td>作者的時區，例如 <code>Asia/Taipei</code>。產生圖片時自動取自作者電腦的設定，會公開在圖片裡。較早的圖片沒有標示，是空字串</td>
+                            </tr>
+                            <tr>
                                 <td><code>others</code></td>
                                 <td>其他張的檔名陣列。只有多張圖片的第一張才有，其他情況是空陣列</td>
                             </tr>
